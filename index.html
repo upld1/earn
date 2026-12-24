@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURELIA VAULT — Luxury Mining & BDT Exchange</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #06070a;
+      --bg-card: rgba(16, 18, 24, 0.9);
+      --bg-card-hover: rgba(24, 27, 36, 0.96);
+      --gold-primary: #d4af37;
+      --gold-light: #f6e27a;
+      --gold-gradient: linear-gradient(135deg, #b88a1e 0%, #f5dc7f 50%, #c89b2b 100%);
+      --bkash-pink: #e2136e;
+      --bkash-gradient: linear-gradient(135deg, #c90e60 0%, #ff2e88 100%);
+      --border-gold: rgba(212, 175, 55, 0.28);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --text-main: #f5f5f7;
+      --text-muted: #8e94a5;
+      --danger: #ff4d6d;
+      --success: #00e699;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(212, 175, 55, 0.11), transparent 38%),
+        radial-gradient(circle at 85% 85%, rgba(226, 19, 110, 0.08), transparent 40%),
+        linear-gradient(180deg, #0b0d12 0%, #050608 100%);
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(212, 175, 55, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.025) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Boot Loader */
+    .boot-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      transition: opacity 0.3s ease;
+    }
+
+    .spinner-gold {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 3px solid rgba(212, 175, 55, 0.18);
+      border-top-color: var(--gold-light);
+      animation: spin 0.8s linear infinite;
+      will-change: transform;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Auth View */
+    .auth-wrapper {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 26px;
+      padding: 34px 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: fadeUp 0.35s ease;
+    }
+
+    .auth-brand { text-align: center; margin-bottom: 24px; }
+
+    .auth-emblem {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--gold-gradient);
+      display: grid;
+      place-items: center;
+      color: #09090b;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 24px;
+      box-shadow: 0 0 26px rgba(212, 175, 55, 0.35);
+    }
+
+    .auth-brand h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.45rem;
+      letter-spacing: 2.5px;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-brand p { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .auth-tabs, .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .auth-tab, .seg-tab {
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active, .seg-tab.active {
+      background: var(--gold-gradient);
+      color: #09090b;
+    }
+
+    .seg-tab.bkash-tab.active {
+      background: var(--bkash-gradient);
+      color: #ffffff;
+    }
+
+    /* Main Layout */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 60px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .brand-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gold-gradient);
+      display: grid;
+      place-items: center;
+      color: #09090b;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .brand-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      letter-spacing: 2px;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bdt-header-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(0, 230, 153, 0.1);
+      border: 1px solid rgba(0, 230, 153, 0.3);
+      color: var(--success);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .user-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.1);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .btn-logout {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 77, 109, 0.12);
+      border: 1px solid rgba(255, 77, 109, 0.35);
+      color: #ff8fa3;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title span.sub {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    /* Asset Cards */
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .asset-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+      will-change: transform;
+    }
+
+    .asset-card:hover {
+      transform: translateY(-3px);
+      background: var(--bg-card-hover);
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+
+    .asset-card.active {
+      border: 1.5px solid var(--gold-primary);
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.16);
+    }
+
+    .asset-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .asset-info { display: flex; align-items: center; gap: 12px; }
+
+    .coin-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .asset-name h3 { font-size: 1rem; font-weight: 700; }
+    .asset-name span { font-size: 0.74rem; color: var(--text-muted); }
+
+    .selected-pill {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+    }
+
+    .asset-card.active .selected-pill {
+      background: var(--gold-gradient);
+      color: #0b0b0e;
+    }
+
+    .asset-balance-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+    }
+
+    .asset-balance {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .asset-bdt-equiv {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--gold-gradient);
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* BDT Converter Strip */
+    .converter-banner {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, rgba(16, 18, 24, 0.95) 60%);
+      border: 1px solid var(--border-gold);
+      border-radius: 22px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .bdt-wallet-info h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+    }
+
+    .bdt-big-balance {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .bdt-rate-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .converter-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .converter-select {
+      background: rgba(8, 9, 13, 0.95);
+      border: 1px solid var(--border-gold);
+      color: #fff;
+      padding: 13px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .btn-convert {
+      padding: 13px 22px;
+      border: none;
+      border-radius: 12px;
+      background: var(--gold-gradient);
+      color: #09090b;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-convert:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .btn-convert:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Mining Panel */
+    .mining-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      justify-content: space-between;
+    }
+
+    .mining-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .mining-target-badge {
+      font-size: 0.78rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid var(--border-gold);
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .reactor-container {
+      position: relative;
+      width: 205px;
+      height: 205px;
+      margin: 8px 0 20px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dashed rgba(212, 175, 55, 0.35);
+      animation: spinSlow 24s linear infinite;
+      will-change: transform;
+    }
+
+    .ring-middle {
+      position: absolute;
+      inset: 16px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      border-top-color: var(--gold-primary);
+      border-bottom-color: var(--gold-light);
+      animation: spinReverse 8s linear infinite;
+      will-change: transform;
+    }
+
+    .reactor-container.mining-active .ring-outer {
+      animation: spinSlow 1.5s linear infinite;
+      border-color: var(--gold-light);
+    }
+
+    .reactor-container.mining-active .ring-middle {
+      animation: spinReverse 0.85s linear infinite;
+    }
+
+    .reactor-core {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, rgba(12, 13, 18, 0.96) 72%);
+      border: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .yield-label { font-size: 0.65rem; color: var(--text-muted); letter-spacing: 1.2px; text-transform: uppercase; }
+    .yield-value { font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 600; color: var(--gold-light); margin: 4px 0; }
+    .yield-coin { font-size: 0.76rem; font-weight: 700; color: #ffffff; }
+
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    @keyframes spinReverse { to { transform: rotate(-360deg); } }
+
+    .timer-box {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 16px;
+    }
+
+    .timer-box small {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      letter-spacing: 2px;
+    }
+
+    /* Forms & Buttons */
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .form-control {
+      width: 100%;
+      background: rgba(8, 9, 13, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control.mono { font-family: 'JetBrains Mono', monospace; }
+    .form-control:focus { border-color: var(--gold-primary); }
+
+    .input-with-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .max-btn {
+      position: absolute;
+      right: 10px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold-light);
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-luxury {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      background: var(--gold-gradient);
+      color: #09090b;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 10px 25px rgba(212, 175, 55, 0.22);
+      will-change: transform;
+    }
+
+    .btn-bkash {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      background: var(--bkash-gradient);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 10px 25px rgba(226, 19, 110, 0.28);
+      will-change: transform;
+    }
+
+    .btn-luxury:hover:not(:disabled), .btn-bkash:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .btn-luxury:disabled, .btn-bkash:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: not-allowed;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mining-note { margin-top: 12px; font-size: 0.75rem; color: var(--text-muted); }
+
+    /* Withdraw Panel */
+    .withdraw-panel h2 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.08rem;
+      color: var(--gold-light);
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+
+    .withdraw-sub { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    .bkash-linked-card {
+      background: linear-gradient(135deg, rgba(226, 19, 110, 0.16), rgba(16, 18, 24, 0.95));
+      border: 1px solid rgba(226, 19, 110, 0.45);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bkash-badge {
+      display: inline-block;
+      background: var(--bkash-pink);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .btn-edit-bkash {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .security-notice {
+      background: rgba(226, 19, 110, 0.08);
+      border: 1px solid rgba(226, 19, 110, 0.28);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      color: #f8c6dc;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .withdraw-rules {
+      background: rgba(212, 175, 55, 0.06);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.75rem;
+      color: #dcd6c0;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    /* History Table */
+    .history-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 24px;
+    }
+
+    .history-table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 580px; }
+
+    th {
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    td {
+      padding: 13px 10px;
+      font-size: 0.84rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    td.mono { font-family: 'JetBrains Mono', monospace; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-mine {
+      background: rgba(0, 230, 153, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(0, 230, 153, 0.3);
+    }
+
+    .badge-convert {
+      background: rgba(98, 126, 234, 0.16);
+      color: #a6b8ff;
+      border: 1px solid rgba(98, 126, 234, 0.35);
+    }
+
+    .badge-withdraw {
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+    }
+
+    .badge-bkash {
+      background: rgba(226, 19, 110, 0.18);
+      color: #ff7ab5;
+      border: 1px solid rgba(226, 19, 110, 0.45);
+    }
+
+    .empty-state { text-align: center; padding: 26px; color: var(--text-muted); font-size: 0.85rem; }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: rgba(16, 18, 26, 0.96);
+      border-left: 4px solid var(--gold-primary);
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      color: #fff;
+      padding: 13px 17px;
+      border-radius: 12px;
+      min-width: 260px;
+      max-width: 360px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      font-size: 0.84rem;
+      animation: slideIn 0.25s ease;
+    }
+
+    .toast.error { border-left-color: var(--danger); }
+    .toast.success { border-left-color: var(--success); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @media (max-width: 960px) {
+      .assets-grid { grid-template-columns: 1fr; }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .converter-banner { flex-direction: column; align-items: flex-start; }
+      .converter-controls { width: 100%; }
+      .converter-select, .btn-convert { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+
+  <!-- Fast Boot Loader -->
+  <div class="boot-loader" id="boot-loader">
+    <div class="spinner-gold"></div>
+    <p style="font-family:'Cinzel',serif; color:#f6e27a; letter-spacing:2px; font-size:0.85rem;">CONNECTING TO VAULT...</p>
+  </div>
+
+  <!-- AUTH VIEW -->
+  <section class="auth-wrapper hidden" id="auth-view">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-emblem">A</div>
+        <h1>AURELIA VAULT</h1>
+        <p>Luxury Mining & BDT Instant Exchange</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" type="button">Login</button>
+        <button class="auth-tab" id="tab-signup" type="button">Sign Up</button>
+      </div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label><span>Email Address</span></label>
+          <input type="email" class="form-control" id="login-email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label><span>Password</span></label>
+          <input type="password" class="form-control" id="login-password" placeholder="Enter your password" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-luxury" id="login-submit-btn">Access Vault</button>
+      </form>
+
+      <form id="signup-form" class="hidden">
+        <div class="form-group">
+          <label><span>Full Name</span></label>
+          <input type="text" class="form-control" id="signup-name" placeholder="Your full name" required autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label><span>Email Address</span></label>
+          <input type="email" class="form-control" id="signup-email" placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label><span>Password (Min 6 chars)</span></label>
+          <input type="password" class="form-control" id="signup-password" minlength="6" placeholder="Create strong password" required autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn-luxury" id="signup-submit-btn">Create Luxury Account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <main class="container hidden" id="dashboard-view">
+    <header>
+      <div class="brand">
+        <div class="brand-emblem">A</div>
+        <div class="brand-text">
+          <h1>AURELIA VAULT</h1>
+          <p>Cloud Mining & BDT Exchange</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="bdt-header-pill" id="header-bdt-pill">৳ 0.0000000 BDT</div>
+        <div class="user-pill">
+          <span class="status-dot"></span>
+          <span id="user-display-name">Member</span>
+        </div>
+        <button class="btn-logout" id="logout-btn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <!-- Select Mining Coin -->
+    <div class="section-title">
+      <span>Select Mining Asset</span>
+      <span class="sub">Daily: 0.0000001 / 24h • Rate: 1 Coin = 110 BDT • Min Withdraw: 20</span>
+    </div>
+
+    <div class="assets-grid">
+      <!-- BTC -->
+      <div class="asset-card active" data-coin="BTC">
+        <div class="asset-top">
+          <div class="asset-info">
+            <div class="coin-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" fill="#F7931A"/>
+                <path d="M14.8 10.6c.2-1.3-.8-2-2.2-2.5l.4-1.8-1.1-.3-.4 1.7c-.3-.1-.6-.1-.9-.2l.4-1.7-1.1-.3-.4 1.8c-.2-.1-.5-.1-.7-.2l-1.5-.4-.3 1.2s.8.2.8.2c.4.1.5.4.5.6l-.5 2.1v.1l-.7 2.9c-.1.2-.2.4-.6.3 0 0-.8-.2-.8-.2l-.5 1.3 1.4.4c.3.1.5.1.8.2l-.4 1.8 1.1.3.4-1.8c.3.1.6.2.9.2l-.4 1.8 1.1.3.4-1.8c1.9.4 3.3.2 3.9-1.5.5-1.4 0-2.2-1-2.7.7-.2 1.2-.7 1.4-1.7zm-2.5 3.5c-.3 1.4-2.6.6-3.4.4l.6-2.4c.8.2 3.2.6 2.8 2zm.4-3.6c-.3 1.2-2.2.6-2.9.4l.5-2.2c.7.2 2.7.5 2.4 1.8z" fill="#fff"/>
+              </svg>
+            </div>
+            <div class="asset-name"><h3>Bitcoin</h3><span>BTC</span></div>
+          </div>
+          <div class="selected-pill" id="pill-BTC">Active Rig</div>
+        </div>
+        <div class="asset-balance-label">Available Balance</div>
+        <div class="asset-balance" id="bal-BTC">0.0000000 BTC</div>
+        <div class="asset-bdt-equiv" id="bdt-BTC">≈ ৳ 0.0000000 BDT</div>
+        <div class="progress-meta"><span>Withdraw Goal</span><span id="goal-BTC">0% / 20</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-BTC"></div></div>
+      </div>
+
+      <!-- USDT -->
+      <div class="asset-card" data-coin="USDT">
+        <div class="asset-top">
+          <div class="asset-info">
+            <div class="coin-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" fill="#26A17B"/>
+                <path d="M13.2 10.7V9h3.4V6.8H7.4V9h3.4v1.7c-2.6.1-4.5.6-4.5 1.3s1.9 1.2 4.5 1.3v4.4h2.4v-4.4c2.6-.1 4.5-.6 4.5-1.3s-1.9-1.2-4.5-1.3zm-1.2 2.1c-2.1 0-3.7-.3-3.7-.7s1.6-.7 3.7-.7 3.7.3 3.7.7-1.6.7-3.7.7z" fill="#fff"/>
+              </svg>
+            </div>
+            <div class="asset-name"><h3>Tether</h3><span>USDT</span></div>
+          </div>
+          <div class="selected-pill" id="pill-USDT">Select</div>
+        </div>
+        <div class="asset-balance-label">Available Balance</div>
+        <div class="asset-balance" id="bal-USDT">0.0000000 USDT</div>
+        <div class="asset-bdt-equiv" id="bdt-USDT">≈ ৳ 0.0000000 BDT</div>
+        <div class="progress-meta"><span>Withdraw Goal</span><span id="goal-USDT">0% / 20</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-USDT"></div></div>
+      </div>
+
+      <!-- ETH -->
+      <div class="asset-card" data-coin="ETH">
+        <div class="asset-top">
+          <div class="asset-info">
+            <div class="coin-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" fill="#627EEA"/>
+                <path d="M12 5.2L7.7 12.2 12 14.8l4.3-2.6L12 5.2z" fill="#fff" fill-opacity="0.9"/>
+                <path d="M12 15.7l-4.3-2.5L12 19.2l4.3-6L12 15.7z" fill="#fff" fill-opacity="0.75"/>
+              </svg>
+            </div>
+            <div class="asset-name"><h3>Ethereum</h3><span>ETH</span></div>
+          </div>
+          <div class="selected-pill" id="pill-ETH">Select</div>
+        </div>
+        <div class="asset-balance-label">Available Balance</div>
+        <div class="asset-balance" id="bal-ETH">0.0000000 ETH</div>
+        <div class="asset-bdt-equiv" id="bdt-ETH">≈ ৳ 0.0000000 BDT</div>
+        <div class="progress-meta"><span>Withdraw Goal</span><span id="goal-ETH">0% / 20</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-ETH"></div></div>
+      </div>
+    </div>
+
+    <!-- BDT Converter Banner -->
+    <section class="converter-banner">
+      <div class="bdt-wallet-info">
+        <h2>BDT VAULT BALANCE</h2>
+        <div class="bdt-big-balance" id="bdt-balance-display">৳ 0.0000000 BDT</div>
+        <span class="bdt-rate-tag" id="convertible-summary">
+          Rate: 1 BTC / USDT / ETH = 110 BDT • Convertible Value: ৳ 0.0000000
+        </span>
+      </div>
+
+      <div class="converter-controls">
+        <select class="converter-select" id="convert-target">
+          <option value="ALL">Convert All Balances (BTC + USDT + ETH)</option>
+          <option value="BTC">Convert BTC Only</option>
+          <option value="USDT">Convert USDT Only</option>
+          <option value="ETH">Convert ETH Only</option>
+        </select>
+        <button class="btn-convert" id="convert-bdt-btn" type="button">
+          Convert to BDT
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <div class="workspace-grid">
+      <!-- Mining Reactor -->
+      <div class="panel mining-panel">
+        <div class="mining-header">
+          <span class="section-title" style="margin:0;">Quantum Extractor</span>
+          <span class="mining-target-badge" id="active-rig-badge">Target: BTC</span>
+        </div>
+
+        <div class="reactor-container" id="reactor">
+          <div class="ring-outer"></div>
+          <div class="ring-middle"></div>
+          <div class="reactor-core">
+            <span class="yield-label">Daily Yield</span>
+            <span class="yield-value">+0.0000001</span>
+            <span class="yield-coin" id="core-coin-label">BTC / 24H</span>
+          </div>
+        </div>
+
+        <div class="timer-box">
+          <small id="timer-status-label">Daily Mining Session Available</small>
+          <div class="timer-display" id="countdown-display">00 : 00 : 00</div>
+        </div>
+
+        <button class="btn-luxury" id="mine-btn" type="button">
+          Mine BTC (+0.0000001)
+        </button>
+
+        <p class="mining-note">
+          Mine <strong>once every 24 hours</strong> on BTC, USDT, or ETH and convert anytime to BDT.
+        </p>
+      </div>
+
+      <!-- Withdrawal Panel (bKash + Crypto) -->
+      <div class="panel withdraw-panel">
+        <h2>Luxury Withdrawal Vault</h2>
+        <p class="withdraw-sub">Withdraw BDT via bKash or direct Crypto transfer</p>
+
+        <div class="seg-tabs">
+          <button class="seg-tab bkash-tab active" id="wtab-bkash" type="button">bKash (BDT)</button>
+          <button class="seg-tab" id="wtab-crypto" type="button">Crypto (BTC/USDT/ETH)</button>
+        </div>
+
+        <!-- bKash Withdrawal Section -->
+        <div id="bkash-section">
+          <!-- Step 1: Link bKash Form -->
+          <form id="link-bkash-form">
+            <div class="security-notice">
+              <strong>Security Notice:</strong> Add your <strong>bKash Number</strong> and create a separate <strong>App Vault PIN</strong> (4–6 digits) for this app. <em>Never enter your real bKash PIN.</em>
+            </div>
+
+            <div class="form-group">
+              <label><span>bKash Mobile Number</span><span>BD (11 Digits)</span></label>
+              <input type="tel" class="form-control mono" id="bkash-number-input" placeholder="017XXXXXXXX" maxlength="11" required />
+            </div>
+
+            <div class="form-group">
+              <label><span>Account Type</span></label>
+              <select class="form-control" id="bkash-type-input">
+                <option value="Personal">Personal bKash</option>
+                <option value="Agent">Agent bKash</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label><span>Create App Withdrawal PIN (4–6 digits)</span></label>
+              <input type="password" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" class="form-control mono" id="bkash-pin-setup" placeholder="e.g. 4829" required />
+            </div>
+
+            <button type="submit" class="btn-bkash" id="save-bkash-btn">Save bKash Account</button>
+          </form>
+
+          <!-- Step 2: Linked bKash + Withdraw Form -->
+          <div id="bkash-withdraw-box" class="hidden">
+            <div class="bkash-linked-card">
+              <div>
+                <span class="bkash-badge">bKash Linked</span>
+                <div class="mono" style="font-size:1rem; font-weight:700;" id="linked-bkash-number">017********</div>
+                <div style="font-size:0.74rem; color:var(--text-muted);" id="linked-bkash-type">Personal Account</div>
+              </div>
+              <button type="button" class="btn-edit-bkash" id="edit-bkash-btn">Change</button>
+            </div>
+
+            <form id="bkash-withdraw-form">
+              <div class="form-group">
+                <label>
+                  <span>Withdraw Amount (BDT)</span>
+                  <span id="bkash-avail-hint">Avail: ৳ 0.0000000</span>
+                </label>
+                <div class="input-with-btn">
+                  <input type="number" step="0.0000001" min="0" class="form-control mono" id="bkash-amount" placeholder="Min 20 BDT" required />
+                  <button type="button" class="max-btn" id="max-bkash-btn">MAX</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label><span>Enter Your App Withdrawal PIN</span></label>
+                <input type="password" inputmode="numeric" maxlength="6" class="form-control mono" id="bkash-pin-verify" placeholder="Enter your 4-6 digit App PIN" required />
+              </div>
+
+              <div class="withdraw-rules">
+                <strong>Minimum Withdraw:</strong> Minimum bKash withdrawal is <strong>20.0000000 BDT</strong>.
+              </div>
+
+              <button type="submit" class="btn-bkash" id="bkash-withdraw-btn">Withdraw to bKash</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Crypto Withdrawal Section -->
+        <div id="crypto-section" class="hidden">
+          <form id="withdraw-form">
+            <div class="form-group">
+              <label>
+                <span>Select Currency</span>
+                <span id="withdraw-avail-hint">Avail: 0.0000000 BTC</span>
+              </label>
+              <select class="form-control" id="withdraw-coin">
+                <option value="BTC">Bitcoin (BTC)</option>
+                <option value="USDT">Tether (USDT)</option>
+                <option value="ETH">Ethereum (ETH)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label><span>Destination Wallet Address</span></label>
+              <input type="text" class="form-control" id="withdraw-address" placeholder="Enter BTC / USDT / ETH address" required />
+            </div>
+
+            <div class="form-group">
+              <label>
+                <span>Withdraw Amount</span>
+                <span>Min: 20.0000000</span>
+              </label>
+              <div class="input-with-btn">
+                <input type="number" step="0.0000001" min="0" class="form-control mono" id="withdraw-amount" placeholder="20.0000000" required />
+                <button type="button" class="max-btn" id="max-withdraw-btn">MAX</button>
+              </div>
+            </div>
+
+            <div class="withdraw-rules">
+              <strong>Minimum Withdraw Policy:</strong> Minimum withdrawal is strictly <strong>20.0000000</strong> for BTC, USDT, and ETH.
+            </div>
+
+            <button type="submit" class="btn-luxury" id="withdraw-submit-btn">Request Crypto Withdrawal</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="history-panel">
+      <div class="section-title" style="margin-bottom: 14px;">
+        <span>Vault Ledger & Activity</span>
+        <span class="sub">Mining • BDT Conversions • bKash & Crypto Withdrawals</span>
+      </div>
+      <div class="history-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Asset</th>
+              <th>Amount</th>
+              <th>Details</th>
+              <th>Date & Time</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr>
+              <td colspan="5" class="empty-state">No activity yet. Start your first daily mining session!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Firebase Modular SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      update,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDdd8gkufDhwR1UZetA42VfiFs0Gmcnui8",
+      authDomain: "hadis-90493.firebaseapp.com",
+      databaseURL: "https://hadis-90493-default-rtdb.firebaseio.com",
+      projectId: "hadis-90493",
+      storageBucket: "hadis-90493.firebasestorage.app",
+      messagingSenderId: "583025482696",
+      appId: "1:583025482696:web:3747d3079fbebf579bfefd",
+      measurementId: "G-BLB6MXXCH4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    const DAILY_REWARD = 0.0000001;
+    const BDT_RATE = 110; // 1 BTC / USDT / ETH = 110 BDT
+    const MIN_WITHDRAW = 20;
+    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+    let currentUser = null;
+    let unsubscribeDB = null;
+    let timerInterval = null;
+    let isMiningInProgress = false;
+    let isEditingBkash = false;
+    let lastTimerState = null;
+
+    let userData = {
+      profile: { name: "Member", email: "" },
+      selectedCoin: "BTC",
+      balances: { BTC: 0, USDT: 0, ETH: 0 },
+      bdtBalance: 0,
+      bkash: null,
+      lastMineTime: 0,
+      history: []
+    };
+
+    const el = {
+      bootLoader: document.getElementById("boot-loader"),
+      authView: document.getElementById("auth-view"),
+      dashboardView: document.getElementById("dashboard-view"),
+      tabLogin: document.getElementById("tab-login"),
+      tabSignup: document.getElementById("tab-signup"),
+      loginForm: document.getElementById("login-form"),
+      signupForm: document.getElementById("signup-form"),
+      loginBtn: document.getElementById("login-submit-btn"),
+      signupBtn: document.getElementById("signup-submit-btn"),
+      logoutBtn: document.getElementById("logout-btn"),
+      userDisplayName: document.getElementById("user-display-name"),
+      headerBdtPill: document.getElementById("header-bdt-pill"),
+      bdtBalanceDisplay: document.getElementById("bdt-balance-display"),
+      convertibleSummary: document.getElementById("convertible-summary"),
+      convertTarget: document.getElementById("convert-target"),
+      convertBdtBtn: document.getElementById("convert-bdt-btn"),
+      reactor: document.getElementById("reactor"),
+      mineBtn: document.getElementById("mine-btn"),
+      countdownDisplay: document.getElementById("countdown-display"),
+      timerStatusLabel: document.getElementById("timer-status-label"),
+      activeRigBadge: document.getElementById("active-rig-badge"),
+      coreCoinLabel: document.getElementById("core-coin-label"),
+      wtabBkash: document.getElementById("wtab-bkash"),
+      wtabCrypto: document.getElementById("wtab-crypto"),
+      bkashSection: document.getElementById("bkash-section"),
+      cryptoSection: document.getElementById("crypto-section"),
+      linkBkashForm: document.getElementById("link-bkash-form"),
+      bkashWithdrawBox: document.getElementById("bkash-withdraw-box"),
+      bkashNumberInput: document.getElementById("bkash-number-input"),
+      bkashTypeInput: document.getElementById("bkash-type-input"),
+      bkashPinSetup: document.getElementById("bkash-pin-setup"),
+      saveBkashBtn: document.getElementById("save-bkash-btn"),
+      linkedBkashNumber: document.getElementById("linked-bkash-number"),
+      linkedBkashType: document.getElementById("linked-bkash-type"),
+      editBkashBtn: document.getElementById("edit-bkash-btn"),
+      bkashWithdrawForm: document.getElementById("bkash-withdraw-form"),
+      bkashAvailHint: document.getElementById("bkash-avail-hint"),
+      bkashAmount: document.getElementById("bkash-amount"),
+      maxBkashBtn: document.getElementById("max-bkash-btn"),
+      bkashPinVerify: document.getElementById("bkash-pin-verify"),
+      bkashWithdrawBtn: document.getElementById("bkash-withdraw-btn"),
+      withdrawCoin: document.getElementById("withdraw-coin"),
+      withdrawAvailHint: document.getElementById("withdraw-avail-hint"),
+      withdrawAddress: document.getElementById("withdraw-address"),
+      withdrawAmount: document.getElementById("withdraw-amount"),
+      withdrawForm: document.getElementById("withdraw-form"),
+      withdrawSubmitBtn: document.getElementById("withdraw-submit-btn"),
+      maxWithdrawBtn: document.getElementById("max-withdraw-btn"),
+      historyBody: document.getElementById("history-body"),
+      toastContainer: document.getElementById("toast-container")
+    };
+
+    const formatNum = (num) => Number(num || 0).toFixed(7);
+
+    // SHA-256 hash helper for App Vault PIN (with fallback for non-secure contexts)
+    async function hashPin(pin, uid) {
+      const text = `${uid}:${pin}:aurelia_salt_v1`;
+      if (window.crypto && window.crypto.subtle) {
+        const buf = new TextEncoder().encode(text);
+        const digest = await window.crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      // Lightweight deterministic fallback if opened via file://
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+      }
+      return "fb_" + (h >>> 0).toString(16);
+    }
+
+    function showToast(message, type = "info") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      el.toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateX(20px)";
+        toast.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+        setTimeout(() => toast.remove(), 250);
+      }, 3600);
+    }
+
+    function parseAuthError(err) {
+      const code = err?.code || "";
+      if (code.includes("email-already-in-use")) return "This email is already registered. Please login.";
+      if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
+        return "Invalid email or password.";
+      }
+      if (code.includes("weak-password")) return "Password must be at least 6 characters.";
+      if (code.includes("invalid-email")) return "Please enter a valid email address.";
+      if (code.includes("network-request-failed")) return "Network error. Check your internet connection.";
+      return err?.message || "Authentication failed.";
+    }
+
+    // Auth Tabs
+    el.tabLogin.addEventListener("click", () => {
+      el.tabLogin.classList.add("active");
+      el.tabSignup.classList.remove("active");
+      el.loginForm.classList.remove("hidden");
+      el.signupForm.classList.add("hidden");
+    });
+
+    el.tabSignup.addEventListener("click", () => {
+      el.tabSignup.classList.add("active");
+      el.tabLogin.classList.remove("active");
+      el.signupForm.classList.remove("hidden");
+      el.loginForm.classList.add("hidden");
+    });
+
+    // Withdrawal Tabs
+    el.wtabBkash.addEventListener("click", () => {
+      el.wtabBkash.classList.add("active");
+      el.wtabCrypto.classList.remove("active");
+      el.bkashSection.classList.remove("hidden");
+      el.cryptoSection.classList.add("hidden");
+    });
+
+    el.wtabCrypto.addEventListener("click", () => {
+      el.wtabCrypto.classList.add("active");
+      el.wtabBkash.classList.remove("active");
+      el.cryptoSection.classList.remove("hidden");
+      el.bkashSection.classList.add("hidden");
+    });
+
+    // Sign Up
+    el.signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("signup-name").value.trim();
+      const email = document.getElementById("signup-email").value.trim();
+      const password = document.getElementById("signup-password").value;
+
+      if (!name) return showToast("Please enter your full name.", "error");
+
+      el.signupBtn.disabled = true;
+      el.signupBtn.textContent = "Creating Account...";
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: name });
+
+        await set(ref(db, `users/${cred.user.uid}`), {
+          profile: { name, email, createdAt: Date.now() },
+          selectedCoin: "BTC",
+          balances: { BTC: 0, USDT: 0, ETH: 0 },
+          bdtBalance: 0,
+          bkash: null,
+          lastMineTime: 0,
+          history: []
+        });
+
+        showToast("Account created! Welcome to Aurelia Vault.", "success");
+      } catch (err) {
+        showToast(parseAuthError(err), "error");
+      } finally {
+        el.signupBtn.disabled = false;
+        el.signupBtn.textContent = "Create Luxury Account";
+      }
+    });
+
+    // Login
+    el.loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      el.loginBtn.disabled = true;
+      el.loginBtn.textContent = "Unlocking Vault...";
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast("Vault unlocked successfully!", "success");
+      } catch (err) {
+        showToast(parseAuthError(err), "error");
+      } finally {
+        el.loginBtn.disabled = false;
+        el.loginBtn.textContent = "Access Vault";
+      }
+    });
+
+    // Logout
+    el.logoutBtn.addEventListener("click", async () => {
+      if (unsubscribeDB) { unsubscribeDB(); unsubscribeDB = null; }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      isEditingBkash = false;
+      await signOut(auth);
+      showToast("Logged out securely.", "info");
+    });
+
+    // Auth Observer
+    onAuthStateChanged(auth, async (user) => {
+      if (unsubscribeDB) { unsubscribeDB(); unsubscribeDB = null; }
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+
+      if (user) {
+        currentUser = user;
+        el.authView.classList.add("hidden");
+        el.dashboardView.classList.remove("hidden");
+
+        const userRef = ref(db, `users/${user.uid}`);
+
+        try {
+          const snap = await get(userRef);
+          if (!snap.exists()) {
+            await set(userRef, {
+              profile: { name: user.displayName || "VIP Member", email: user.email || "", createdAt: Date.now() },
+              selectedCoin: "BTC",
+              balances: { BTC: 0, USDT: 0, ETH: 0 },
+              bdtBalance: 0,
+              bkash: null,
+              lastMineTime: 0,
+              history: []
+            });
+          }
+
+          unsubscribeDB = onValue(userRef, (snapshot) => {
+            if (snapshot.exists()) {
+              const d = snapshot.val();
+              userData = {
+                profile: d.profile || { name: user.displayName || "Member", email: user.email },
+                selectedCoin: d.selectedCoin || "BTC",
+                balances: {
+                  BTC: Number(d.balances?.BTC || 0),
+                  USDT: Number(d.balances?.USDT || 0),
+                  ETH: Number(d.balances?.ETH || 0)
+                },
+                bdtBalance: Number(d.bdtBalance || 0),
+                bkash: d.bkash || null,
+                lastMineTime: Number(d.lastMineTime || 0),
+                history: Array.isArray(d.history) ? d.history : []
+              };
+              renderDashboard();
+            }
+          }, () => {
+            showToast("Database permission error. Check Firebase RTDB Rules.", "error");
+          });
+
+          timerInterval = setInterval(updateCountdownOnly, 1000);
+        } catch {
+          showToast("Failed to connect to cloud database.", "error");
+        }
+      } else {
+        currentUser = null;
+        el.dashboardView.classList.add("hidden");
+        el.authView.classList.remove("hidden");
+      }
+
+      el.bootLoader.style.opacity = "0";
+      setTimeout(() => el.bootLoader.classList.add("hidden"), 280);
+    });
+
+    // Coin Selection
+    document.querySelectorAll(".asset-card").forEach((card) => {
+      card.addEventListener("click", async () => {
+        if (!currentUser || isMiningInProgress) {
+          if (isMiningInProgress) showToast("Mining in progress. Please wait.", "error");
+          return;
+        }
+        const coin = card.dataset.coin;
+        if (userData.selectedCoin === coin) return;
+
+        userData.selectedCoin = coin;
+        el.withdrawCoin.value = coin;
+        renderDashboard();
+
+        try {
+          await update(ref(db, `users/${currentUser.uid}`), { selectedCoin: coin });
+        } catch (e) {
+          console.error(e);
+        }
+      });
+    });
+
+    // Render Dashboard
+    function renderDashboard() {
+      el.userDisplayName.textContent = userData.profile?.name || currentUser?.displayName || "Member";
+
+      const coins = ["BTC", "USDT", "ETH"];
+      let totalCrypto = 0;
+
+      coins.forEach((coin) => {
+        const bal = userData.balances[coin] || 0;
+        totalCrypto += bal;
+        const bdtVal = bal * BDT_RATE;
+
+        document.getElementById(`bal-${coin}`).textContent = `${formatNum(bal)} ${coin}`;
+        document.getElementById(`bdt-${coin}`).textContent = `≈ ৳ ${formatNum(bdtVal)} BDT`;
+
+        const pct = Math.min((bal / MIN_WITHDRAW) * 100, 100);
+        document.getElementById(`prog-${coin}`).style.width = `${pct}%`;
+        document.getElementById(`goal-${coin}`).textContent = `${pct.toFixed(4)}% / ${MIN_WITHDRAW}`;
+
+        const card = document.querySelector(`.asset-card[data-coin="${coin}"]`);
+        const pill = document.getElementById(`pill-${coin}`);
+        if (userData.selectedCoin === coin) {
+          card.classList.add("active");
+          pill.textContent = "Active Rig";
+        } else {
+          card.classList.remove("active");
+          pill.textContent = "Select";
+        }
+      });
+
+      const bdtBal = userData.bdtBalance || 0;
+      const convertibleBdt = totalCrypto * BDT_RATE;
+
+      el.headerBdtPill.textContent = `৳ ${formatNum(bdtBal)} BDT`;
+      el.bdtBalanceDisplay.textContent = `৳ ${formatNum(bdtBal)} BDT`;
+      el.convertibleSummary.textContent = `Rate: 1 BTC / USDT / ETH = 110 BDT • Convertible Value: ৳ ${formatNum(convertibleBdt)}`;
+      el.bkashAvailHint.textContent = `Avail: ৳ ${formatNum(bdtBal)} BDT`;
+
+      el.activeRigBadge.textContent = `Target: ${userData.selectedCoin}`;
+      el.coreCoinLabel.textContent = `${userData.selectedCoin} / 24H`;
+
+      renderBkashBox();
+      updateWithdrawHint();
+      renderHistory();
+      lastTimerState = null;
+      updateCountdownOnly();
+    }
+
+    function renderBkashBox() {
+      if (userData.bkash && userData.bkash.number && !isEditingBkash) {
+        el.linkBkashForm.classList.add("hidden");
+        el.bkashWithdrawBox.classList.remove("hidden");
+
+        const num = userData.bkash.number;
+        const masked = `${num.slice(0, 3)}*****${num.slice(-3)}`;
+        el.linkedBkashNumber.textContent = masked;
+        el.linkedBkashType.textContent = `${userData.bkash.accountType || "Personal"} bKash Account`;
+      } else {
+        el.linkBkashForm.classList.remove("hidden");
+        el.bkashWithdrawBox.classList.add("hidden");
+      }
+    }
+
+    function updateCountdownOnly() {
+      if (isMiningInProgress) {
+        if (lastTimerState !== "mining") {
+          el.mineBtn.disabled = true;
+          el.mineBtn.textContent = "Extracting Block...";
+          el.timerStatusLabel.textContent = "Quantum Hashing In Progress";
+          lastTimerState = "mining";
+        }
+        return;
+      }
+
+      const lastMine = userData.lastMineTime || 0;
+      const remaining = lastMine ? (COOLDOWN_MS - (Date.now() - lastMine)) : 0;
+
+      if (remaining > 0) {
+        const hrs = Math.floor(remaining / 3600000);
+        const mins = Math.floor((remaining % 3600000) / 60000);
+        const secs = Math.floor((remaining % 60000) / 1000);
+        const pad = (n) => String(n).padStart(2, "0");
+
+        el.countdownDisplay.textContent = `${pad(hrs)} : ${pad(mins)} : ${pad(secs)}`;
+
+        if (lastTimerState !== "cooldown") {
+          el.timerStatusLabel.textContent = "Next Mining Cycle Unlocks In";
+          el.mineBtn.disabled = true;
+          el.mineBtn.textContent = "Daily Limit Reached (24h Cooldown)";
+          lastTimerState = "cooldown";
+        }
+      } else {
+        el.countdownDisplay.textContent = "00 : 00 : 00";
+        const readyKey = `ready-${userData.selectedCoin}`;
+        if (lastTimerState !== readyKey) {
+          el.timerStatusLabel.textContent = "Daily Mining Session Available";
+          el.mineBtn.disabled = false;
+          el.mineBtn.textContent = `Mine ${userData.selectedCoin} (+0.0000001)`;
+          lastTimerState = readyKey;
+        }
+      }
+    }
+
+    function renderHistory() {
+      const list = userData.history || [];
+      if (list.length === 0) {
+        el.historyBody.innerHTML = `<tr><td colspan="5" class="empty-state">No activity yet. Start your first daily mining session!</td></tr>`;
+        return;
+      }
+
+      el.historyBody.innerHTML = list.slice(0, 25).map((item) => {
+        let badgeClass = "badge-withdraw";
+        let sign = "-";
+        if (item.type === "MINING") { badgeClass = "badge-mine"; sign = "+"; }
+        else if (item.type === "CONVERT") { badgeClass = "badge-convert"; sign = "+"; }
+        else if (item.type === "BKASH") { badgeClass = "badge-bkash"; sign = "-"; }
+
+        return `
+          <tr>
+            <td><span class="badge ${badgeClass}">${item.type}</span></td>
+            <td><strong>${item.coin}</strong></td>
+            <td class="mono">${sign}${formatNum(item.amount)}</td>
+            <td style="color: var(--text-muted); font-size: 0.8rem;">${item.detail}</td>
+            <td style="color: var(--text-muted); font-size: 0.8rem;">${item.time}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Daily Mining
+    el.mineBtn.addEventListener("click", () => {
+      if (!currentUser || isMiningInProgress) return;
+
+      const lastMine = userData.lastMineTime || 0;
+      if (lastMine && (Date.now() - lastMine) < COOLDOWN_MS) {
+        return showToast("You can only mine once every 24 hours!", "error");
+      }
+
+      isMiningInProgress = true;
+      el.reactor.classList.add("mining-active");
+      updateCountdownOnly();
+      showToast(`Mining ${userData.selectedCoin} block...`, "info");
+
+      setTimeout(async () => {
+        try {
+          const coin = userData.selectedCoin;
+          const newBal = Number(((userData.balances[coin] || 0) + DAILY_REWARD).toFixed(7));
+
+          const newEntry = {
+            type: "MINING",
+            coin,
+            amount: DAILY_REWARD,
+            detail: "Daily Cloud Block Reward",
+            time: new Date().toLocaleString()
+          };
+
+          const updatedHistory = [newEntry, ...(userData.history || [])].slice(0, 25);
+
+          await update(ref(db, `users/${currentUser.uid}`), {
+            [`balances/${coin}`]: newBal,
+            lastMineTime: Date.now(),
+            history: updatedHistory
+          });
+
+          showToast(`Success! +0.0000001 ${coin} credited.`, "success");
+        } catch {
+          showToast("Failed to save mining reward.", "error");
+        } finally {
+          isMiningInProgress = false;
+          el.reactor.classList.remove("mining-active");
+          lastTimerState = null;
+          updateCountdownOnly();
+        }
+      }, 2400);
+    });
+
+    // Convert All / Single Coin to BDT (1 Coin = 110 BDT)
+    el.convertBdtBtn.addEventListener("click", async () => {
+      if (!currentUser) return;
+      const target = el.convertTarget.value;
+      const coinsToConvert = target === "ALL" ? ["BTC", "USDT", "ETH"] : [target];
+
+      let totalCrypto = 0;
+      const updates = {};
+
+      coinsToConvert.forEach((c) => {
+        const amt = userData.balances[c] || 0;
+        if (amt > 0) {
+          totalCrypto += amt;
+          updates[`balances/${c}`] = 0;
+        }
+      });
+
+      if (totalCrypto <= 0) {
+        return showToast("No balance available to convert!", "error");
+      }
+
+      const gainedBdt = Number((totalCrypto * BDT_RATE).toFixed(7));
+      const newBdtBalance = Number(((userData.bdtBalance || 0) + gainedBdt).toFixed(7));
+
+      const newEntry = {
+        type: "CONVERT",
+        coin: "BDT",
+        amount: gainedBdt,
+        detail: `${formatNum(totalCrypto)} ${target === "ALL" ? "All Coins" : target} → BDT (@110৳)`,
+        time: new Date().toLocaleString()
+      };
+
+      updates.bdtBalance = newBdtBalance;
+      updates.history = [newEntry, ...(userData.history || [])].slice(0, 25);
+
+      el.convertBdtBtn.disabled = true;
+      el.convertBdtBtn.textContent = "Converting...";
+
+      try {
+        await update(ref(db, `users/${currentUser.uid}`), updates);
+        showToast(`Converted! +৳ ${formatNum(gainedBdt)} BDT added.`, "success");
+      } catch {
+        showToast("Conversion failed. Please try again.", "error");
+      } finally {
+        el.convertBdtBtn.disabled = false;
+        el.convertBdtBtn.textContent = "Convert to BDT";
+      }
+    });
+
+    // Link / Update bKash Account
+    el.editBkashBtn.addEventListener("click", () => {
+      isEditingBkash = true;
+      if (userData.bkash?.number) {
+        el.bkashNumberInput.value = userData.bkash.number;
+        el.bkashTypeInput.value = userData.bkash.accountType || "Personal";
+      }
+      renderBkashBox();
+    });
+
+    el.linkBkashForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const number = el.bkashNumberInput.value.trim();
+      const accountType = el.bkashTypeInput.value;
+      const pin = el.bkashPinSetup.value.trim();
+
+      if (!/^01[3-9]\d{8}$/.test(number)) {
+        return showToast("Enter a valid 11-digit BD bKash number (01XXXXXXXXX).", "error");
+      }
+      if (!/^\d{4,6}$/.test(pin)) {
+        return showToast("App Withdrawal PIN must be 4 to 6 digits.", "error");
+      }
+
+      el.saveBkashBtn.disabled = true;
+      el.saveBkashBtn.textContent = "Linking bKash...";
+
+      try {
+        const pinHash = await hashPin(pin, currentUser.uid);
+        await update(ref(db, `users/${currentUser.uid}`), {
+          bkash: {
+            number,
+            accountType,
+            vaultPinHash: pinHash,
+            linkedAt: Date.now()
+          }
+        });
+
+        isEditingBkash = false;
+        el.bkashPinSetup.value = "";
+        showToast("bKash account linked with encrypted App PIN!", "success");
+      } catch {
+        showToast("Failed to save bKash account.", "error");
+      } finally {
+        el.saveBkashBtn.disabled = false;
+        el.saveBkashBtn.textContent = "Save bKash Account";
+      }
+    });
+
+    // bKash Withdraw
+    el.maxBkashBtn.addEventListener("click", () => {
+      el.bkashAmount.value = formatNum(userData.bdtBalance || 0);
+    });
+
+    el.bkashWithdrawForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser || !userData.bkash) return;
+
+      const amount = parseFloat(el.bkashAmount.value);
+      const pin = el.bkashPinVerify.value.trim();
+      const availBdt = userData.bdtBalance || 0;
+
+      if (isNaN(amount) || amount < MIN_WITHDRAW) {
+        return showToast(`Minimum bKash withdrawal is ${MIN_WITHDRAW.toFixed(7)} BDT.`, "error");
+      }
+      if (amount > availBdt) {
+        return showToast("Insufficient BDT balance! Convert your coins first.", "error");
+      }
+      if (!/^\d{4,6}$/.test(pin)) {
+        return showToast("Enter your valid 4–6 digit App Withdrawal PIN.", "error");
+      }
+
+      el.bkashWithdrawBtn.disabled = true;
+      el.bkashWithdrawBtn.textContent = "Verifying...";
+
+      try {
+        const inputHash = await hashPin(pin, currentUser.uid);
+        if (inputHash !== userData.bkash.vaultPinHash) {
+          showToast("Incorrect App Withdrawal PIN!", "error");
+          return;
+        }
+
+        const newBdt = Number((availBdt - amount).toFixed(7));
+        const num = userData.bkash.number;
+        const shortNum = `${num.slice(0, 3)}****${num.slice(-3)}`;
+
+        const newEntry = {
+          type: "BKASH",
+          coin: "BDT",
+          amount,
+          detail: `bKash ${shortNum} (${userData.bkash.accountType})`,
+          time: new Date().toLocaleString()
+        };
+
+        const updatedHistory = [newEntry, ...(userData.history || [])].slice(0, 25);
+
+        await update(ref(db, `users/${currentUser.uid}`), {
+          bdtBalance: newBdt,
+          history: updatedHistory
+        });
+
+        el.bkashAmount.value = "";
+        el.bkashPinVerify.value = "";
+        showToast(`bKash withdrawal of ৳ ${formatNum(amount)} BDT submitted!`, "success");
+      } catch {
+        showToast("bKash withdrawal failed.", "error");
+      } finally {
+        el.bkashWithdrawBtn.disabled = false;
+        el.bkashWithdrawBtn.textContent = "Withdraw to bKash";
+      }
+    });
+
+    // Crypto Withdraw
+    function updateWithdrawHint() {
+      const coin = el.withdrawCoin.value;
+      el.withdrawAvailHint.textContent = `Avail: ${formatNum(userData.balances[coin] || 0)} ${coin}`;
+    }
+
+    el.withdrawCoin.addEventListener("change", updateWithdrawHint);
+
+    el.maxWithdrawBtn.addEventListener("click", () => {
+      const coin = el.withdrawCoin.value;
+      el.withdrawAmount.value = formatNum(userData.balances[coin] || 0);
+    });
+
+    el.withdrawForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const coin = el.withdrawCoin.value;
+      const address = el.withdrawAddress.value.trim();
+      const amount = parseFloat(el.withdrawAmount.value);
+      const currentBal = userData.balances[coin] || 0;
+
+      if (address.length < 10) return showToast("Please enter a valid wallet address.", "error");
+      if (isNaN(amount) || amount < MIN_WITHDRAW) {
+        return showToast(`Minimum withdrawal is ${MIN_WITHDRAW.toFixed(7)} ${coin}.`, "error");
+      }
+      if (amount > currentBal) return showToast(`Insufficient ${coin} balance!`, "error");
+
+      el.withdrawSubmitBtn.disabled = true;
+      el.withdrawSubmitBtn.textContent = "Processing...";
+
+      try {
+        const newBal = Number((currentBal - amount).toFixed(7));
+        const shortAddr = `${address.slice(0, 6)}...${address.slice(-4)}`;
+
+        const newEntry = {
+          type: "WITHDRAW",
+          coin,
+          amount,
+          detail: `To: ${shortAddr} (Processing)`,
+          time: new Date().toLocaleString()
+        };
+
+        const updatedHistory = [newEntry, ...(userData.history || [])].slice(0, 25);
+
+        await update(ref(db, `users/${currentUser.uid}`), {
+          [`balances/${coin}`]: newBal,
+          history: updatedHistory
+        });
+
+        el.withdrawAmount.value = "";
+        showToast(`Withdrawal of ${formatNum(amount)} ${coin} submitted!`, "success");
+      } catch {
+        showToast("Withdrawal failed.", "error");
+      } finally {
+        el.withdrawSubmitBtn.disabled = false;
+        el.withdrawSubmitBtn.textContent = "Request Crypto Withdrawal";
+      }
+    });
+  </script>
+</body>
+</html>
